@@ -1,0 +1,1019 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hostels Information System</title>
+
+<!-- ArcGIS JS API -->
+<link rel="stylesheet" href="https://js.arcgis.com/4.20/esri/themes/light/main.css">
+<script src="https://js.arcgis.com/4.20/"></script>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css">
+<!-- Chart.js -->
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/modules/export-data.js"></script>
+
+<script>
+  var dojoDefine = window.define;
+  window.define = undefined;
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  window.define = dojoDefine;
+</script>
+
+
+
+
+<style>
+body, html { margin:0; height:100%; font-family:"Segoe UI", Arial, sans-serif; background:#f5f7fa; }
+h6 { font-weight:600; }
+
+.header {
+    height: 60px;
+    background: #0b5ed7;
+    color: #fff;
+    display: flex;
+    justify-content: center;   /* centers horizontally */
+    align-items: center;       /* centers vertically */
+    font-size: 28px;
+    font-weight: 800;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.main { display:flex; height:calc(100vh - 60px); overflow:hidden; transition: all 0.3s; }
+
+.sidebar { width:360px; background:#fff; border-right:1px solid #ddd; padding:25px; overflow-y:auto; box-shadow:2px 0 10px rgba(0,0,0,0.05); transition: all 0.3s; }
+.sidebar.collapsed { width:0; padding:0; overflow:hidden; }
+
+.sidebar h6.section-title { border-bottom:2px solid #0b5ed7; padding-bottom:5px; margin-bottom:15px; color:#0b5ed7; text-transform:uppercase; font-size:14px; }
+
+#viewDiv { flex:1; position:relative; transition: all 0.3s; }
+
+/* FLOATING PANELS */
+.floating-panel {
+    position:absolute;
+    right:20px;
+    background:#fff;
+    width:270px;
+    border-radius:10px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    padding:15px;
+    z-index:99;
+    transition: transform 0.2s;
+}
+.floating-panel.hidden
+{
+    display:none;
+}
+.floating-panel:hover { transform:translateY(-3px); }
+
+#tocDiv { top:20px; }
+#legendDiv { top:320px; }
+
+/* OPACITY PANEL */
+#opacityPanel {
+display:none;
+    bottom: 80px;       /* below legendDiv */
+    right: 20px;
+    position: absolute;
+    background: #fff;
+    width: 270px;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    z-index: 99;
+}
+#opacityPanel h6 { font-size: 14px; margin-bottom:10px; display:none; }
+#opacityPanel input[type="range"] { width: 100%; display:none; }
+
+.floating-panel:hover { transform:translateY(-3px); }
+#tocDiv { top:20px; }
+#legendDiv { top:320px; }
+
+.overlaytoc { position:absolute; right:20px; top:520px; background:#fff; width:250px; padding:15px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.2); z-index:99; display:none }
+
+select.form-select, input.form-control, input[type=range] { border-radius:8px; border:1px solid #ced4da; transition:border-color 0.2s; }
+select.form-select:focus, input.form-control:focus { border-color:#0b5ed7; box-shadow:none; }
+
+.card { border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+.card-body { font-size:14px; color:#555; }
+.card-title { font-size:15px; color:#0b5ed7; font-weight:600; margin-bottom:8px; }
+
+#sidebarToggle { position:absolute; top:70px; left:365px; z-index:1000; background:#0b5ed7; color:#fff; border:none; border-radius:50%; width:35px; height:35px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:18px; transition:all 0.3s; }
+#sidebarToggle.collapsed { left:5px; }
+
+/* STUDENT PANEL */
+#studentPanel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  
+  background: #f8f9fa;
+  border-top: 2px solid #0b5ed7;
+  z-index: 100;
+  
+ 
+}
+
+.student-header
+{
+    background: #0b5ed7;
+    color: #fff;
+    padding: 8px 15px;
+    font-weight: 600;
+}
+
+#studentPanelBody
+{
+    max-height: 0;
+    overflow:hidden;
+    transition: max-height 0.3s ease;
+}
+
+#studentPanel.show #studentPanelBody
+{
+    max-height : 220px;
+}
+
+#studentPanel .nav-tabs .nav-link {
+  font-weight: 600;
+  color: #0b5ed7;
+}
+
+#studentPanel .nav-tabs .nav-link.active {
+  background: #0b5ed7;
+  color: #fff;
+}
+
+#studentPanel table {
+  font-size: 13px;
+}
+
+#studentPanel thead {
+  background: #e9ecef;
+  position: sticky;
+  top: 0;
+}
+
+#studentPanel tbody tr:hover {
+  background: #f1f5ff;
+}
+
+#studenttoggle i 
+{
+    font-size:18px;
+    color: #0b5ed7;
+}
+
+.table-scroll
+{
+    max-height : 180px;
+    overflow-y : auto;
+    overflow-x : hidden;
+    border: 1px solid #dee2e6;
+}
+
+.table-scroll thead th 
+{
+    position: sticky;
+    top: 0;
+    background: #f8f9fa;
+    z-index:2;
+}
+
+.student-header 
+{
+    background: #0b5ed7;
+    color : #fff;
+    padding : 8px 15px;
+    font-weight : 600;
+}
+#studentPanelBody 
+{
+    transition : max-height 0.3s ease;
+    overflow:hidden;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header"> Social Welfare Hostel Information System</div>
+
+<div class="main">
+
+<div class="sidebar" id="sidebar">
+
+<h6 class="section-title" style="display :none;">Administrative Filters</h6>
+<div class="mb-3" style="display :none;">
+<label class="form-label">District</label>
+<select id="districtDD" class="form-select">
+<option value="">Select District</option>
+</select>
+</div>
+
+<div class="mb-3" style="display :none;">
+<label class="form-label">Mandal</label>
+<select id="mandalDD" class="form-select">
+<option value="">Select Mandal</option>
+</select>
+</div>
+
+<hr>
+
+<h6 class="section-title">Hostel Category</h6>
+<div class="form-check" style="display:none">
+<input class="form-check-input" type="radio" name="hostelType" id="allHostels" checked>
+<label class="form-check-label">All Hostels</label>
+</div>
+<div class="form-check">
+<input class="form-check-input" type="radio" name="hostelType" id="postHostels">
+<label class="form-check-label">Pre-Matric Hostels</label>
+</div>
+<div class="form-check mb-3">
+<input class="form-check-input" type="radio" name="hostelType" id="preHostels">
+<label class="form-check-label">Post-Matric Hostels</label>
+</div>
+
+<div class="mb-3">
+<label class="form-label">Select Hostel</label>
+<select id="hostelDD" class="form-select">
+<option value="">-- Select Hostel --</option>
+</select>
+</div>
+
+<div class="card mt-3">
+<div class="card-body">
+<h6 class="card-title">Hostel Info</h6>
+<div id="infoText">Select a hostel to view details</div>
+</div>
+</div>
+
+</div>
+
+<button id="sidebarToggle">⮜</button>
+
+<div id="viewDiv">
+
+<div id="panelToggle" style="position:absolute; right:20px; top:20px;z-index:120;display:flex;gap:8px;">
+<button id="toggleLayer" class="btn btn-sm btn-primary">
+<i class="bi bi-layers"></i>
+</button>
+
+<button id="toggleLegend" class="btn btn-sm btn-secondary">
+<i class="bi bi-map"></i>
+</button>
+
+</div>
+
+<div id="tocDiv" class="floating-panel hidden" ><b>Layers</b><hr class="my-2"></div>
+<div id="legendDiv" class="floating-panel hidden"><b>Legend</b><hr class="my-2"></div>
+<div class="overlaytoc">
+<!-- <h6 class="fw-bold">Layer Opacity</h6> -->
+<!-- <input type="range" id="opacitySlider" min="0" max="1" step="0.1" value="1"> -->
+</div>
+<div id="opacityPanel">
+    <h6 class="fw-bold">Layer Opacity</h6>
+    <input type="range" id="opacitySlider" min="0" max="1" step="0.1" value="1">
+</div>
+<!-- ================= STUDENT LIST PANEL ================= -->
+<div id="studentPanel">
+
+<div class="d-flex justify-content-between align-items-center student-header">
+<span>Student Details</span>
+<button id="studenttoggle" class="btn btn-sm btn-light">
+<i class="bi bi-chevron-up"></i></button>
+</div>
+
+
+<div id="studentPanelBody">
+  <ul class="nav nav-tabs" id="studentTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preTab">
+        Pre-Matric Students <span class="badge bg-primary" id="preCount">0</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#postTab">
+        Post-Matric Students <span class="badge bg-success" id="postCount">0</span>
+      </button>
+    </li>
+<!--      <li class="d-flex gap-2">
+    <input type="text" id="studentSearch" class="form-control student-search" placeholder="Search student...">
+    <button class="btn btn-outline-primary btn-sm" id="toggleStudentPanel">⬇</button>
+    <button class="btn btn-outline-success btn-sm" onclick="exportExcel()">⬇ Excel</button>
+  </li>-->
+  </ul>
+ 
+  <div class="tab-content p-1 bg-white">
+    <div class="tab-pane fade show active" id="preTab">
+    <div class = "table-scroll">
+      <div id="preStudents" class="table-responsive"></div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="postTab">
+    <div class = "table-scroll">
+      <div id="postStudents" class="table-responsive"></div>
+       </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+
+</div>
+<!-- Boarders Graph Modal -->
+<div class="modal fade" id="boardersModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title">School-wise Boarders</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <canvas id="boardersChart" height="120"></canvas>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- Image Fullscreen Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content bg-dark">
+      <div class="modal-header border-0">
+        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="modalImage" src="" class="img-fluid" style="max-height:90vh;">
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+
+const sidebarToggle = document.getElementById("sidebarToggle");
+const sidebar = document.getElementById("sidebar");
+sidebarToggle.onclick = function(){
+    sidebar.classList.toggle("collapsed");
+    sidebarToggle.classList.toggle("collapsed");
+    sidebarToggle.innerHTML = sidebar.classList.contains("collapsed") ? "â®ž" : "â®œ";
+};
+
+
+const tocDiv = document.getElementById("tocDiv");
+const legendDiv = document.getElementById("legendDiv");
+
+document.getElementById("toggleLayer").onclick = () => {
+tocDiv.classList.toggle("hidden");
+}
+
+document.getElementById("toggleLegend").onclick = () => {
+legendDiv.classList.toggle("hidden");
+}
+
+const studentPanel = document.getElementById("studentPanel");
+const studenttogglebtn = document.getElementById("studenttoggle");
+const studentIcon = studenttogglebtn.querySelector("i");
+
+
+let StudentVisible = false;
+
+studenttogglebtn.onclick = () => {
+
+StudentVisible = !StudentVisible;
+studentPanel.classList.toggle("show", StudentVisible);
+studentIcon.className = StudentVisible ? "bi bi-chevron-down": "bi bi-chevron-up";
+};
+
+
+//const togglebtn = document.getElementById("studenttoggle");
+//const panelBody = document.getElementById("studentPanelBody");
+//let isOpen = true;
+
+//togglebtn.addEventListener("click", () => {
+//debugger;
+//isOpen = !isOpen;
+
+//panelBody.style.display = isOpen ? "block" : "none";
+
+//togglebtn.innerHTML = isOpen ? '<i class="bi bi-chevron-up"></i>' : '<i class="bi bi-chevron-down"></i>'
+//});
+//const toggleBtn = document.getElementById("toggleStudentPanel");
+//const studentPanel = document.getElementById("studentPanel");
+
+//toggleBtn.addEventListener("click", () => {
+//  studentPanel.classList.toggle("collapsed");
+//  toggleBtn.innerText = studentPanel.classList.contains("collapsed") ? "â¬†" : "â¬‡";
+//});
+
+function exportExcel() {
+  const activeTab = document.querySelector(".tab-pane.active table");
+  if (!activeTab) {
+    alert("No data to export");
+    return;
+  }
+
+  let tableHTML = activeTab.outerHTML.replace(/ /g, "%20");
+  let filename = "students.xls";
+
+  const downloadLink = document.createElement("a");
+  document.body.appendChild(downloadLink);
+
+  downloadLink.href = 'data:application/vnd.ms-excel,' + tableHTML;
+  downloadLink.download = filename;
+  downloadLink.click();
+  document.body.removeChild(downloadLink);
+}
+
+require([
+"esri/Map","esri/views/MapView",
+"esri/layers/MapImageLayer","esri/layers/FeatureLayer",
+"esri/layers/GraphicsLayer","esri/Graphic",
+"esri/widgets/LayerList","esri/widgets/Legend"
+], function(Map, MapView, MapImageLayer, FeatureLayer, GraphicsLayer, Graphic, LayerList, Legend){
+
+const map = new Map({ basemap:"satellite" });
+const view = new MapView({ container:"viewDiv", map, center:[78.52,17.37], zoom:11 });
+
+const hostelsMap = new MapImageLayer({
+    url:"https://www.tgrac.telangana.gov.in/arcgis/rest/services/Hostels/Hostels/MapServer",
+    title:"Hostels",
+    sublayers:[
+        { id:0, title:"Pre-Metric Hostels", visible:true },
+        { id:1, title:"Post-Metric Hostels", visible:true }
+    ]
+});
+//map.add(hostelsMap);
+
+const preHostelsFL = new FeatureLayer({
+    url:"https://www.tgrac.telangana.gov.in/arcgis/rest/services/Hostels/Hostels_New/MapServer/4",
+    outFields:["*"], visible:true
+});
+const postHostelsFL = new FeatureLayer({
+    url:"https://www.tgrac.telangana.gov.in/arcgis/rest/services/Hostels/Hostels_New/MapServer/5",
+    outFields:["*"], visible:true
+});
+map.addMany([preHostelsFL, postHostelsFL]);
+
+const districtLayer = new FeatureLayer({
+    url:"https://www.tgrac.telangana.gov.in/arcgis/rest/services/Hostels/Hostels/MapServer/2",
+    title:"District",
+    visible:true
+});
+const mandalLayer = new FeatureLayer({
+    url:"https://www.tgrac.telangana.gov.in/arcgis/rest/services/Hostels/Hostels/MapServer/3",
+     title:"Mandal",
+    visible:true
+});
+map.addMany([mandalLayer,districtLayer]);
+
+const highlightLayer = new GraphicsLayer();
+map.add(highlightLayer);
+const highlightSymbol = { type:"simple-marker", color:[255,255,0,0.9], size:16, outline:{ color:[255,0,0], width:2 } };
+
+new LayerList({ view, container:"tocDiv" });
+new Legend({ view, container:"legendDiv" });
+
+
+/* ================= LOAD STUDENTS ================= */
+let students = { preMetric:[], postMetric:[] };
+
+fetch("studentList.json")
+
+  .then(r=>r.json())
+  .then(d=>students=d);
+
+
+
+/* ================= SHOW STUDENTS ================= */
+function showStudents(hostel) {
+
+  const preDiv = document.getElementById("preStudents");
+  const postDiv = document.getElementById("postStudents");
+
+
+    const pre = (students["Pre Metric"] || [])
+  .filter(s =>
+    s["NAME OF THE HOSTEL"] === hostel &&
+    s["CATEGORY"] === "Pre Metric"
+  );
+
+const post = (students["Post Metric"] || [])
+  .filter(s =>
+    s["NAME OF THE HOSTEL"] === hostel &&
+    s["CATEGORY"] === "Post Metric"
+  );
+
+  /* PRE METRIC TABLE */
+  if (pre.length) {
+  document.getElementById("postCount").innerHTML = "0";
+  document.getElementById("preCount").innerHTML = pre.length;
+    preDiv.innerHTML = `
+      <table class="table table-sm table-bordered" style="height: 260px;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Class</th>
+            <th>School</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${pre.map((s, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${s["NAME OF THE BOARDER"]}</td>
+              <td>${s["CLASS"]}</td>
+              <td>${s["STUDYING IN WHICH SCHOOL"]}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+  } else {
+    preDiv.innerHTML = `<span class="text-muted">No Pre-Metric students found</span>`;
+  }
+
+  /* POST METRIC TABLE */
+  if (post.length) {
+  document.getElementById("preCount").innerHTML = "0";
+  document.getElementById("postCount").innerHTML = post.length;
+    postDiv.innerHTML = `
+      <table class="table table-sm table-bordered">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Course / Class</th>
+            <th>College</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${post.map((s, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${s["NAME OF THE BOARDER"]}</td>
+              <td>${s["COURSE"]}</td>
+              <td>${s["STUDYING IN WHICH COLLEGE"]}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+  } else {
+    postDiv.innerHTML = `<span class="text-muted">No Post-Metric students found</span>`;
+  }
+}
+
+
+districtLayer.queryFeatures({ where:"1=1", outFields:["District"], returnDistinctValues:true })
+.then(res => { res.features.map(f => f.attributes.District).filter(Boolean).sort()
+.forEach(d => districtDD.add(new Option(d,d))); });
+
+districtDD.onchange = function(){
+    const district=this.value; if(!district) return;
+    districtLayer.visible=true; mandalLayer.visible=false;
+    districtLayer.definitionExpression=`District='${district}'`;
+    districtLayer.queryFeatures({ where:`District='${district}'`, returnGeometry:true })
+        .then(res => { if(res.features.length) view.goTo(res.features[0].geometry.extent.expand(1.2)); });
+    mandalLayer.queryFeatures({ where:`District='${district}'`, outFields:["Mandal"], returnDistinctValues:true })
+        .then(res => { mandalDD.innerHTML=`<option value="">Select Mandal</option>`;
+            res.features.map(f => f.attributes.Mandal).filter(Boolean).sort()
+            .forEach(m => mandalDD.add(new Option(m,m))); });
+};
+
+mandalDD.onchange = function(){
+    const mandal=this.value; if(!mandal) return;
+    mandalLayer.visible=true;
+    mandalLayer.definitionExpression=`Mandal='${mandal}'`;
+    mandalLayer.queryFeatures({where:`Mandal='${mandal}'`, returnGeometry:true})
+        .then(res => { if(res.features.length) view.goTo(res.features[0].geometry.extent.expand(1.3)); });
+};
+
+let allHostels = [];
+
+function loadAllHostels(){
+    Promise.all([
+        preHostelsFL.queryFeatures({ where:"1=1", outFields:["Name_OF_THE__HOSTEL"], returnGeometry:false }),
+        postHostelsFL.queryFeatures({ where:"1=1", outFields:["Name_OF_THE__HOSTEL"], returnGeometry:false })
+    ]).then(([res0,res1])=>{
+        allHostels = [
+            ...res0.features.map(f => ({ name:f.attributes.Name_OF_THE__HOSTEL, type:"Post-Metric" })),
+            ...res1.features.map(f => ({ name:f.attributes.Name_OF_THE__HOSTEL, type:"Pre-Metric" }))
+        ].filter(h=>h.name);
+
+        updateDropdown();
+    });
+}
+
+function updateDropdown(filterType){
+    hostelDD.innerHTML=`<option value="">-- Select Hostel --</option>`;
+    allHostels
+        .filter(h => !filterType || h.type===filterType)
+        .sort((a,b)=>a.name.localeCompare(b.name))
+        .forEach(h => hostelDD.add(new Option(`${h.name}`, h.name)));
+}
+
+// Radio buttons
+allHostelsBtn=document.getElementById("allHostels");
+preHostelsBtn=document.getElementById("preHostels");
+postHostelsBtn=document.getElementById("postHostels");
+
+allHostelsBtn.onclick = () => updateDropdown();
+preHostelsBtn.onclick = () => updateDropdown("Post-Metric");
+postHostelsBtn.onclick = () => updateDropdown("Pre-Metric");
+
+loadAllHostels();
+
+hostelDD.onchange = function(){
+    const name=this.value; if(!name) return;
+
+function highlightFeature(feature) {
+
+  highlightLayer.removeAll();
+  highlightLayer.add(new Graphic({
+    geometry: feature.geometry,
+    symbol: highlightSymbol
+  }));
+
+  view.goTo({ target: feature.geometry, zoom: 15 });
+
+  const attr = feature.attributes;
+
+  // Make boarders clickable if > 0
+  const boardersValue = attr.TOTAL_BOARDERS || 0;
+  
+  const category = attr.CATEGORY;
+  const hostelName = attr.Name_OF_THE__HOSTEL; 
+
+  const boardersHTML = boardersValue > 0
+    ? `<a href="#" class="boarders-link" 
+          data-hostel="${attr.Name_OF_THE__HOSTEL}"
+          data-category="${attr.CATEGORY}"
+          data-total="${boardersValue}">
+          ${boardersValue}
+       </a>`
+    : boardersValue;
+	
+	
+	 
+  const schoolsValue = attr.TOTAL_SCHOOLS || 0;
+  const schoolsHTML = schoolsValue > 0
+    ? `<a href="#" class="stats-link"
+         data-type="schools"
+         data-hostel="${hostelName}"
+         data-category="${category}">
+         ${schoolsValue}
+       </a>`
+    : schoolsValue;
+
+  const collegesValue = attr.TOTAL_COLLLEGES || 0;
+  const collegesHTML = collegesValue > 0
+    ? `<a href="#" class="stats-link"
+         data-type="colleges"
+         data-hostel="${hostelName}"
+         data-category="${category}">
+         ${collegesValue}
+       </a>`
+    : collegesValue;
+
+  if (attr.CATEGORY == 'Post Matric') {
+
+    infoText.innerHTML = `
+<table class="table table-sm table-borderless mb-0">
+
+  <!-- Image Row -->
+  <tr>
+     <td colspan="2" class="text-center">
+    <img 
+      src="https://tgrac.telangana.gov.in/schoolgis/hostel/Images/${attr.SNO}.jpeg"
+      alt="Hostel Image"
+      class="img-fluid rounded shadow-sm hostel-img"
+      style="max-height:150px; object-fit:cover; cursor:pointer;"
+      onclick="openImageModal(this.src)"
+    />
+  </td>
+  </tr>
+
+  <tr><th>Hostel</th><td>${attr.Name_OF_THE__HOSTEL || '-'}</td></tr>
+  <tr><th>Latitude</th><td>${attr.LATITUDE || '-'}</td></tr>
+  <tr><th>Longitude</th><td>${attr.LONGITUDE || '-'}</td></tr>
+  <tr><th>Total Boarders</th><td>${boardersHTML}</td></tr>
+  <tr><th>Total Colleges</th><td>${collegesHTML || 0}</td></tr>
+  <tr><th>Total Courses/Classes</th><td>${attr.TOTAL_COURSES_CLASSES || 0}</td></tr>
+  <tr><th>Name & Contact</th><td>${attr.NAME__AND__CONTACT__NO__OF__HWO || '-'}</td></tr>
+  <tr><th>Division</th><td>${attr.Division || '-'}</td></tr>
+
+</table>
+
+    `;
+
+  } else {
+
+    infoText.innerHTML = `
+      <table class="table table-sm table-borderless mb-0">
+	  <!-- Image Row -->
+  <tr>
+     <td colspan="2" class="text-center mb-0">
+    <img 
+      src="https://tgrac.telangana.gov.in/schoolgis/hostel/Images/${attr.SNO}.jpeg"
+      alt="Hostel Image"
+      class="img-fluid rounded shadow-sm hostel-img"
+      style="max-height:150px; object-fit:cover; cursor:pointer;"
+      onclick="openImageModal(this.src)"
+    />
+  </td>
+  </tr>
+        <tr><th>Hostel</th><td>${attr.Name_OF_THE__HOSTEL || '-'}</td></tr>
+        <tr><th>Total Boarders</th><td>${boardersHTML}</td></tr>
+        <tr><th>Total Schools</th><td>${schoolsHTML || 0}</td></tr>
+        <tr><th>CLASS 3</th><td>${attr.CLASS_3 || 0}</td></tr>
+        <tr><th>CLASS 4</th><td>${attr.CLASS_4 || 0}</td></tr>
+        <tr><th>CLASS 5</th><td>${attr.CLASS_5 || 0}</td></tr>
+        <tr><th>CLASS 6</th><td>${attr.CLASS_6 || 0}</td></tr>
+        <tr><th>CLASS 7</th><td>${attr.CLASS_7 || 0}</td></tr>
+        <tr><th>CLASS 8</th><td>${attr.CLASS_8 || 0}</td></tr>
+        <tr><th>CLASS 9</th><td>${attr.CLASS_9 || 0}</td></tr>
+        <tr><th>CLASS 10</th><td>${attr.CLASS_10 || 0}</td></tr>
+        <tr><th>Latitude</th><td>${attr.LATITUDE || '-'}</td></tr>
+        <tr><th>Longitude</th><td>${attr.LONGITUDE || '-'}</td></tr>
+		<tr><th>Name & Contact</th><td>${attr.NAME__AND__CONTACT__NO__OF__HWO || '-'}</td></tr>
+		<tr><th>Division</th><td>${attr.Division || '-'}</td></tr>
+      </table>
+    `;
+  }
+
+
+            
+       
+
+        showStudents(attr.Name_OF_THE__HOSTEL);
+    }
+
+    preHostelsFL.queryFeatures({ where:`Name_OF_THE__HOSTEL='${name.replace("'", "''")}'`, returnGeometry:true,outFields: ["*"]  })
+    .then(res => { if(res.features.length) highlightFeature(res.features[0]);
+        else postHostelsFL.queryFeatures({ where:`Name_OF_THE__HOSTEL='${name.replace("'", "''")}'`, returnGeometry:true, outFields: ["*"]  })
+        .then(res2 => { if(res2.features.length) highlightFeature(res2.features[0]); });
+    });
+};
+
+opacitySlider.oninput=function(){
+    const val=parseFloat(this.value);
+    [preHostelsFL, postHostelsFL].forEach(l=>{ if(l.visible) l.opacity=val; });
+    hostelsMap.sublayers.forEach(sl=>{ if(sl.visible) sl.opacity=val; });
+};
+});
+
+//document.getElementById("studentSearch").addEventListener("keyup", function () {
+//  const filter = this.value.toLowerCase();
+//  const activeTab = document.querySelector(".tab-pane.active");
+//  const rows = activeTab.querySelectorAll("tbody tr");
+
+//  rows.forEach(row => {
+//    row.style.display = row.innerText.toLowerCase().includes(filter)
+//      ? ""
+//      : "none";
+//  });
+//});
+
+document.addEventListener("click", function (e) {
+
+  if (e.target.classList.contains("stats-link")) {
+
+    e.preventDefault();
+
+    const hostel = e.target.dataset.hostel;
+    const category = e.target.dataset.category;
+    const type = e.target.dataset.type;
+
+    showDynamicGraph(hostel, category, type);
+  }
+});
+
+function showDynamicGraph(hostel, category, type) {
+
+  const modalEl = document.getElementById('boardersModal');
+  const modal = new bootstrap.Modal(modalEl);
+  modal.show();
+
+  let dataList = [];
+
+  if (category === "Post Matric") {
+    dataList = students["Post Metric"] || [];
+  } else {
+    dataList = students["Pre Metric"] || [];
+  }
+
+  // Filter only selected hostel
+  dataList = dataList.filter(s =>
+    s["NAME OF THE HOSTEL"] === hostel
+  );
+
+  const grouped = {};
+
+  if (type === "colleges") {
+
+    dataList.forEach(s => {
+      const college = s["STUDYING IN WHICH COLLEGE"] || "Unknown";
+      grouped[college] = (grouped[college] || 0) + 1;
+    });
+
+    document.querySelector("#boardersModal .modal-title").innerText =
+      hostel + " - College Wise Students";
+
+  } else if (type === "schools") {
+
+    dataList.forEach(s => {
+      const school = s["STUDYING IN WHICH SCHOOL"] || "Unknown";
+      grouped[school] = (grouped[school] || 0) + 1;
+    });
+
+    document.querySelector("#boardersModal .modal-title").innerText =
+      hostel + " - School Wise Students";
+
+  }
+
+  const categories = Object.keys(grouped);
+  const values = Object.values(grouped);
+
+  Highcharts.chart('boardersChart', {
+    chart: { type: 'column' },
+    title: { text: null },
+    xAxis: {
+      categories: categories,
+      labels: {
+        rotation: -45,
+        style: { fontSize: '10px' }
+      }
+    },
+    yAxis: {
+      min: 0,
+      title: { text: 'Number of Students' }
+    },
+    tooltip: {
+      pointFormat: '<b>{point.y}</b> Students'
+    },
+    series: [{
+      name: "Students",
+      data: values
+    }],
+    exporting: { enabled: true }
+  });
+
+}
+
+
+
+function showStatsGraph(hostelName, boardersValue) {
+
+  const modalEl = document.getElementById('boardersModal');
+  const modal = new bootstrap.Modal(modalEl);
+  modal.show();
+
+  modalEl.addEventListener('shown.bs.modal', function () {
+
+    Highcharts.chart('boardersChart', {
+      chart: {
+        type: 'column'
+      },
+      title: {
+        text: hostelName + ' Boarders'
+      },
+      xAxis: {
+        categories: ['Students']
+      },
+      yAxis: {
+        min: 0,
+        title: {
+          text: 'Total Students'
+        }
+      },
+      series: [{
+        name: hostelName,
+        data: [boardersValue]
+      }],
+      exporting: {
+        enabled: true
+      }
+    });
+
+  }, { once: true });
+}
+
+
+
+let chartInstance = null;
+
+function showStatsGraph1(hostel, category, type) {
+
+  const modal = new bootstrap.Modal(
+    document.getElementById('boardersModal')
+  );
+  modal.show();
+
+  let dataList = [];
+
+  if (category === "Post Metric") {
+    dataList = students.postMetric.filter(s =>
+      s["NAME OF THE HOSTEL"] === hostel
+    );
+  } else {
+    dataList = students.preMetric.filter(s =>
+      s["NAME OF THE HOSTEL"] === hostel
+    );
+  }
+
+  const grouped = {};
+
+  if (type === "boarders") {
+
+    dataList.forEach(s => {
+      const name =
+        s["STUDYING IN WHICH SCHOOL"] ||
+        s["STUDYING IN WHICH COLLEGE"] ||
+        "Unknown";
+
+      if (!grouped[name]) grouped[name] = 0;
+      grouped[name]++;
+    });
+
+  } else if (type === "schools") {
+
+    dataList.forEach(s => {
+      const school = s["STUDYING IN WHICH SCHOOL"] || "Unknown";
+      if (!grouped[school]) grouped[school] = 0;
+      grouped[school]++;
+    });
+
+  } else if (type === "colleges") {
+
+    dataList.forEach(s => {
+      const college = s["STUDYING IN WHICH COLLEGE"] || "Unknown";
+      if (!grouped[college]) grouped[college] = 0;
+      grouped[college]++;
+    });
+  }
+
+  const labels = Object.keys(grouped);
+  const values = Object.values(grouped);
+
+  if (chartInstance) chartInstance.destroy();
+
+  const ctx = document.getElementById("boardersChart").getContext("2d");
+
+  chartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: type.toUpperCase(),
+        data: values
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  document.querySelector("#boardersModal .modal-title").innerText =
+    type.toUpperCase() + " - " + hostel;
+
+
+}
+
+function openImageModal(imageSrc) {
+    document.getElementById("modalImage").src = imageSrc;
+    var myModal = new bootstrap.Modal(document.getElementById('imageModal'));
+    myModal.show();
+}
+
+<!-- const bsScript = document.createElement("script"); -->
+<!-- bsScript.src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"; -->
+<!-- bsScript.defer = true; -->
+<!-- document.body.appendChild(bsScript); -->
+
+
+</script>
+
+</body>
+</html>
